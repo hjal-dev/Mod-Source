@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using EFT.Achievements;
 using EFT.Quests;
 using EFT.UI;
 using HarmonyLib;
@@ -118,6 +119,40 @@ namespace ModSource
         private static void Postfix(QuestListItemView __instance, Quest quest)
         {
             OriginTooltip.Guard("Trader task", () => QuestTooltip.Apply(__instance.gameObject, quest));
+        }
+    }
+
+    internal sealed class AchievementTooltipPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(AchievementView), nameof(AchievementView.SetupText));
+        }
+
+        [PatchPostfix]
+        private static void Postfix(AchievementView __instance)
+        {
+            OriginTooltip.Guard("Achievement", () =>
+            {
+                var title = __instance._titleText;
+                if (title == null)
+                {
+                    return;
+                }
+
+                var achievement = __instance.Achievement;
+                var template = achievement != null ? achievement.Template : null;
+                var id = template != null ? template.Id : null;
+                var text = ModSourceClientDatabase.Describe("Achievement", ModSourceClientDatabase.LookupAchievement(id));
+                OriginTooltip.Log("Achievement", id, text);
+
+                if (text != null)
+                {
+                    title.raycastTarget = true;
+                }
+
+                OriginTooltip.Set(title.gameObject, text);
+            });
         }
     }
 }

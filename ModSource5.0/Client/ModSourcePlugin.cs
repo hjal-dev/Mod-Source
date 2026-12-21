@@ -76,6 +76,7 @@ namespace ModSource
             Apply(nameof(TradingItemTooltipPatch), () => new TradingItemTooltipPatch().Enable());
             Apply(nameof(NotesTaskTooltipPatch), () => new NotesTaskTooltipPatch().Enable());
             Apply(nameof(QuestListItemTooltipPatch), () => new QuestListItemTooltipPatch().Enable());
+            Apply(nameof(AchievementTooltipPatch), () => new AchievementTooltipPatch().Enable());
 
             Log.LogInfo(
                 "[ModSource] " + (requested - failed.Count) + " of " + requested + " patches applied"
