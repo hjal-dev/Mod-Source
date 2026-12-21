@@ -16,10 +16,14 @@ namespace ModSource
 
         internal static ConfigEntry<bool> DebugLogging;
         internal static ConfigEntry<bool> ShowLowConfidence;
+        internal static ConfigEntry<bool> AlwaysScrollModNames;
 
         private static readonly Type[] Components =
         {
             typeof(OriginTooltipTag),
+            typeof(MarqueeText),
+            typeof(HoverHighlight),
+            typeof(HandbookModFilter),
         };
 
         private readonly List<string> failed = new List<string>();
@@ -46,6 +50,14 @@ namespace ModSource
             );
             ShowLowConfidence.SettingChanged += (sender, args) => ModSourceClientDatabase.InvalidateGroups();
 
+            AlwaysScrollModNames = Config.Bind(
+                "Handbook",
+                "alwaysScrollModNames",
+                false,
+                "Scroll mod names that are too long for the handbook mod filter all the time, "
+                    + "instead of only while the mouse is over them."
+            );
+
             ModSourceClientDatabase.BeginLoad();
 
             var unavailable = new HashSet<Type>();
@@ -62,6 +74,7 @@ namespace ModSource
                 }
             }
 
+            HandbookModFilter.Available = !unavailable.Contains(typeof(HandbookModFilter));
             OriginTooltip.Available = !unavailable.Contains(typeof(OriginTooltipTag));
 
             ApplyPatches();
@@ -79,6 +92,10 @@ namespace ModSource
             Apply(nameof(AchievementTooltipPatch), () => new AchievementTooltipPatch().Enable());
             Apply(nameof(ClothingOfferTooltipPatch), () => new ClothingOfferTooltipPatch().Enable());
             Apply(nameof(OutfitSelectorTooltipPatch), () => new OutfitSelectorTooltipPatch().Enable());
+            Apply(nameof(HandbookScreenShowPatch), () => new HandbookScreenShowPatch().Enable());
+            Apply(nameof(HandbookScreenClosePatch), () => new HandbookScreenClosePatch().Enable());
+            Apply(nameof(HandbookAllowedPatch), () => new HandbookAllowedPatch().Enable());
+            Apply(nameof(HandbookFilterPatch), () => new HandbookFilterPatch().Enable());
 
             Log.LogInfo(
                 "[ModSource] " + (requested - failed.Count) + " of " + requested + " patches applied"
