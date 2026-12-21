@@ -48,6 +48,10 @@ namespace ModSource
         private void ApplyPatches()
         {
             Apply(nameof(InspectWindowPatch), () => new InspectWindowPatch().Enable());
+            Apply(nameof(SimpleTooltipShowPatch), () => new SimpleTooltipShowPatch().Enable());
+            Apply(nameof(GridItemTooltipPatch), () => new GridItemTooltipPatch().Enable());
+            Apply(nameof(GridItemHoverPatch), () => new GridItemHoverPatch().Enable());
+            Apply(nameof(TradingItemTooltipPatch), () => new TradingItemTooltipPatch().Enable());
 
             Log.LogInfo(
                 "[ModSource] " + (requested - failed.Count) + " of " + requested + " patches applied"
