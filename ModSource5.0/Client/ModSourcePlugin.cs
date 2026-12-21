@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -13,6 +15,9 @@ namespace ModSource
 
         internal static ConfigEntry<bool> DebugLogging;
         internal static ConfigEntry<bool> ShowLowConfidence;
+
+        private readonly List<string> failed = new List<string>();
+        private int requested;
 
         public override void Load()
         {
@@ -36,6 +41,34 @@ namespace ModSource
             ShowLowConfidence.SettingChanged += (sender, args) => ModSourceClientDatabase.InvalidateGroups();
 
             ModSourceClientDatabase.BeginLoad();
+
+            ApplyPatches();
+        }
+
+        private void ApplyPatches()
+        {
+            Apply(nameof(InspectWindowPatch), () => new InspectWindowPatch().Enable());
+
+            Log.LogInfo(
+                "[ModSource] " + (requested - failed.Count) + " of " + requested + " patches applied"
+                    + (failed.Count > 0 ? ", failed: " + string.Join(", ", failed) : "")
+                    + "."
+            );
+        }
+
+        private void Apply(string name, Action enable)
+        {
+            requested++;
+
+            try
+            {
+                enable();
+            }
+            catch (Exception ex)
+            {
+                failed.Add(name);
+                Log.LogError("[ModSource] Could not apply " + name + ", that feature is disabled: " + (ex.InnerException ?? ex).Message);
+            }
         }
     }
 }
