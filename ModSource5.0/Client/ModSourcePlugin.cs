@@ -4,6 +4,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
+using Il2CppInterop.Runtime.Injection;
 
 namespace ModSource
 {
@@ -15,6 +16,11 @@ namespace ModSource
 
         internal static ConfigEntry<bool> DebugLogging;
         internal static ConfigEntry<bool> ShowLowConfidence;
+
+        private static readonly Type[] Components =
+        {
+            typeof(OriginTooltipTag),
+        };
 
         private readonly List<string> failed = new List<string>();
         private int requested;
@@ -42,6 +48,22 @@ namespace ModSource
 
             ModSourceClientDatabase.BeginLoad();
 
+            var unavailable = new HashSet<Type>();
+            foreach (var component in Components)
+            {
+                try
+                {
+                    ClassInjector.RegisterTypeInIl2Cpp(component);
+                }
+                catch (Exception ex)
+                {
+                    unavailable.Add(component);
+                    Log.LogError("[ModSource] Could not register " + component.Name + " with IL2CPP: " + ex.Message);
+                }
+            }
+
+            OriginTooltip.Available = !unavailable.Contains(typeof(OriginTooltipTag));
+
             ApplyPatches();
         }
 
@@ -52,6 +74,8 @@ namespace ModSource
             Apply(nameof(GridItemTooltipPatch), () => new GridItemTooltipPatch().Enable());
             Apply(nameof(GridItemHoverPatch), () => new GridItemHoverPatch().Enable());
             Apply(nameof(TradingItemTooltipPatch), () => new TradingItemTooltipPatch().Enable());
+            Apply(nameof(NotesTaskTooltipPatch), () => new NotesTaskTooltipPatch().Enable());
+            Apply(nameof(QuestListItemTooltipPatch), () => new QuestListItemTooltipPatch().Enable());
 
             Log.LogInfo(
                 "[ModSource] " + (requested - failed.Count) + " of " + requested + " patches applied"
