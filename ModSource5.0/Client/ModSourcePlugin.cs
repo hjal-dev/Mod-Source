@@ -96,6 +96,7 @@ namespace ModSource
             Apply(nameof(HandbookScreenClosePatch), () => new HandbookScreenClosePatch().Enable());
             Apply(nameof(HandbookAllowedPatch), () => new HandbookAllowedPatch().Enable());
             Apply(nameof(HandbookFilterPatch), () => new HandbookFilterPatch().Enable());
+            Apply(nameof(StashSearchModNamePatch), () => new StashSearchModNamePatch().Enable());
 
             Log.LogInfo(
                 "[ModSource] " + (requested - failed.Count) + " of " + requested + " patches applied"
