@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using EFT.Achievements;
+using EFT.Customization;
 using EFT.Quests;
 using EFT.UI;
 using HarmonyLib;
@@ -153,6 +154,61 @@ namespace ModSource
 
                 OriginTooltip.Set(title.gameObject, text);
             });
+        }
+    }
+
+    internal static class ClothingTooltip
+    {
+        public static ModSourceEntry Lookup(CustomizationSuite suite, CustomizationClothing clothing)
+        {
+            var entry = suite != null ? ModSourceClientDatabase.LookupCustomization(suite.Id.ToString()) : null;
+            if (entry == null && clothing != null)
+            {
+                entry = ModSourceClientDatabase.LookupCustomization(clothing.Id.ToString());
+            }
+
+            return entry;
+        }
+    }
+
+    internal sealed class ClothingOfferTooltipPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.DeclaredMethod(typeof(CustomizationOfferTooltip), nameof(CustomizationOfferTooltip.Show));
+        }
+
+        [PatchPostfix]
+        private static void Postfix(CustomizationOfferTooltip __instance, ClothingItem.FullOffer offer)
+        {
+            OriginTooltip.Guard("Clothing", () =>
+            {
+                var entry = offer != null ? ClothingTooltip.Lookup(offer.Suite, offer.Clothing) : null;
+                var text = ModSourceClientDatabase.Describe("Clothing", entry);
+                OriginTooltip.Log("Clothing offer", offer != null && offer.Suite != null ? offer.Suite.Id.ToString() : null, text);
+                OriginTab.Show(__instance, text);
+            });
+        }
+    }
+
+    internal sealed class OutfitSelectorTooltipPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(InventoryCustomizationSelectorButton), nameof(InventoryCustomizationSelectorButton.OnPointerEnter));
+        }
+
+        [PatchPrefix]
+        private static void Prefix(InventoryCustomizationSelectorButton __instance)
+        {
+            ItemTooltipLine.Begin(() => ModSourceClientDatabase.Describe("Clothing", ClothingTooltip.Lookup(__instance.CustomizationSuite, null)), "Outfit selector");
+        }
+
+        [PatchFinalizer]
+        private static Exception Finalizer(Exception __exception)
+        {
+            OriginTab.End();
+            return __exception;
         }
     }
 }

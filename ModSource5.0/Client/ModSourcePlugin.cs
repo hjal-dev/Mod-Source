@@ -77,6 +77,8 @@ namespace ModSource
             Apply(nameof(NotesTaskTooltipPatch), () => new NotesTaskTooltipPatch().Enable());
             Apply(nameof(QuestListItemTooltipPatch), () => new QuestListItemTooltipPatch().Enable());
             Apply(nameof(AchievementTooltipPatch), () => new AchievementTooltipPatch().Enable());
+            Apply(nameof(ClothingOfferTooltipPatch), () => new ClothingOfferTooltipPatch().Enable());
+            Apply(nameof(OutfitSelectorTooltipPatch), () => new OutfitSelectorTooltipPatch().Enable());
 
             Log.LogInfo(
                 "[ModSource] " + (requested - failed.Count) + " of " + requested + " patches applied"
